@@ -1,0 +1,41 @@
+# Receita do Render: cria o site gratuito do SISOT. O banco fica no Neon (gratuito e sem prazo).
+services:
+  - type: web
+    name: sisot
+    runtime: python
+    plan: free
+    region: virginia
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn "app:criar_app()" --bind 0.0.0.0:$PORT --workers 2 --threads 2 --timeout 60 --preload
+    healthCheckPath: /saude
+    envVars:
+      - key: SISOT_AMBIENTE
+        value: producao
+      - key: FUSO
+        value: America/Recife
+      - key: SECRET_KEY
+        generateValue: true
+      - key: TAREFA_TOKEN
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: URL_BASE
+        sync: false
+      - key: CHAVE_PRIMEIRO_ACESSO
+        sync: false
+      - key: EMPRESA_NOME
+        sync: false
+      - key: ENCARREGADO_NOME
+        sync: false
+      - key: ENCARREGADO_EMAIL
+        sync: false
+      - key: SMTP_HOST
+        value: smtp-relay.brevo.com
+      - key: SMTP_PORTA
+        value: "587"
+      - key: SMTP_USUARIO
+        sync: false
+      - key: SMTP_SENHA
+        sync: false
+      - key: EMAIL_REMETENTE
+        sync: false

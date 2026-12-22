@@ -1,0 +1,110 @@
+"""Cada módulo do SISOT é descrito aqui. Para criar um campo novo, adicione uma linha.
+Campo = (nome, rótulo, tipo, obrigatório, opções)
+Tipos: texto, longo, data, datahora, int, num, opcao, ref (liga a outra tabela)"""
+from regras import TREINAMENTOS, CHECKLIST
+
+SIMNAO = ["Sim", "Não"]
+MODULOS = {
+    "unidades": dict(titulo="Unidades", campos=[
+        ("nome", "Nome da unidade", "texto", 1, None),
+        ("cidade", "Cidade", "texto", 0, None),
+        ("carga_kw", "Carga elétrica instalada (kW)", "num", 0, None),
+        ("prontuario", "Prontuário elétrico (PIE) atualizado?", "opcao", 1, SIMNAO),
+        ("unifilar", "Diagrama unifilar atualizado?", "opcao", 1, SIMNAO)]),
+    "funcionarios": dict(titulo="Funcionários", campos=[
+        ("nome", "Nome", "texto", 1, None),
+        ("matricula", "Matrícula", "texto", 1, None),
+        ("funcao", "Função", "texto", 1, None),
+        ("setor", "Setor", "texto", 1, None),
+        ("unidade_id", "Unidade", "ref", 0, "unidades"),
+        ("situacao", "Situação", "opcao", 1, ["Ativo", "Afastado", "Desligado"])]),
+    "riscos": dict(titulo="Riscos (PGR)", campos=[
+        ("setor", "Setor", "texto", 1, None),
+        ("atividade", "Atividade", "texto", 1, None),
+        ("tipo", "Tipo de risco", "opcao", 1,
+         ["Físico", "Químico", "Biológico", "Ergonômico", "Psicossocial", "Acidente", "Elétrico"]),
+        ("perigo", "Perigo ou fator de risco", "texto", 1, None),
+        ("dano", "Possível lesão ou agravo", "texto", 1, None),
+        ("probabilidade", "Probabilidade (1 a 5)", "opcao", 1, ["1", "2", "3", "4", "5"]),
+        ("severidade", "Severidade (1 a 5)", "opcao", 1, ["1", "2", "3", "4", "5"]),
+        ("medida", "Medida de prevenção", "longo", 1, None),
+        ("hierarquia", "Nível da medida", "opcao", 1,
+         ["1. Eliminação", "2. Proteção coletiva", "3. Administrativa", "4. EPI"]),
+        ("avaliado_em", "Data da avaliação", "data", 1, None)]),
+    "acoes": dict(titulo="Plano de ação", campos=[
+        ("o_que", "O que fazer", "texto", 1, None),
+        ("por_que", "Por que", "texto", 1, None),
+        ("risco_id", "Risco ligado", "ref", 0, "riscos"),
+        ("onde", "Onde", "texto", 0, None),
+        ("quem", "Responsável", "texto", 1, None),
+        ("como", "Como", "longo", 0, None),
+        ("custo", "Custo previsto (R$)", "num", 0, None),
+        ("prazo", "Prazo", "data", 1, None),
+        ("situacao", "Situação", "opcao", 1, ["Aberta", "Em andamento", "Concluída"]),
+        ("eficacia", "A ação funcionou? Como foi verificado", "longo", 0, None)]),
+    "epis": dict(titulo="EPIs", campos=[
+        ("nome", "EPI", "texto", 1, None),
+        ("ca", "Número do CA", "texto", 1, None),
+        ("ca_validade", "Validade do CA", "data", 1, None),
+        ("comprado_em", "Data da compra", "data", 1, None),
+        ("validade", "Validade do fabricante", "data", 0, None),
+        ("estoque", "Estoque", "int", 1, None),
+        ("minimo", "Estoque mínimo", "int", 1, None)]),
+    "entregas": dict(titulo="Entregas de EPI", fixo=True, campos=[
+        ("funcionario_id", "Funcionário", "ref", 1, "funcionarios"),
+        ("epi_id", "EPI", "ref", 1, "epis"),
+        ("quantidade", "Quantidade", "int", 1, None),
+        ("data", "Data da entrega", "data", 1, None),
+        ("motivo", "Motivo", "opcao", 1, ["Primeira entrega", "Desgaste", "Dano", "Extravio", "Validade"]),
+        ("orientado", "Funcionário orientado sobre o uso?", "opcao", 1, SIMNAO)]),
+    "treinamentos": dict(titulo="Treinamentos", campos=[
+        ("funcionario_id", "Funcionário", "ref", 1, "funcionarios"),
+        ("curso", "Curso", "opcao", 1, list(TREINAMENTOS)),
+        ("data", "Data de conclusão", "data", 1, None),
+        ("horas", "Carga horária", "num", 1, None),
+        ("instrutor", "Instrutor", "texto", 1, None),
+        ("vencimento", "Vencimento (vazio = calcula pela norma)", "data", 0, None)]),
+    "exames": dict(titulo="Exames (ASO)", sigiloso=True, campos=[
+        ("funcionario_id", "Funcionário", "ref", 1, "funcionarios"),
+        ("tipo", "Tipo", "opcao", 1, ["Admissional", "Periódico", "Retorno ao trabalho",
+                                      "Mudança de risco", "Demissional"]),
+        ("data", "Data do exame", "data", 1, None),
+        ("resultado", "Resultado (não registre diagnóstico)", "opcao", 1, ["Apto", "Inapto"]),
+        ("proximo", "Próximo exame (definido pelo PCMSO)", "data", 0, None),
+        ("enviado_em", "S-2220 enviado em", "data", 0, None)]),
+    "incidentes": dict(titulo="Incidentes", campos=[
+        ("data", "Data", "data", 1, None),
+        ("tipo", "Tipo", "opcao", 1, ["Condição insegura", "Quase acidente", "Acidente sem afastamento",
+                                      "Acidente com afastamento", "Acidente fatal", "Acidente de trajeto"]),
+        ("funcionario_id", "Funcionário envolvido", "ref", 0, "funcionarios"),
+        ("local", "Local", "texto", 1, None),
+        ("descricao", "O que aconteceu", "longo", 1, None),
+        ("imediata", "Ação imediata", "longo", 0, None),
+        ("causa", "Causa raiz (5 porquês)", "longo", 0, None),
+        ("dias", "Dias perdidos", "int", 0, None),
+        ("cat_em", "CAT (S-2210) enviada em", "data", 0, None)]),
+    "permissoes": dict(titulo="Permissões de trabalho", campos=[
+        ("tipo", "Tipo de atividade", "opcao", 1, list(CHECKLIST)),
+        ("local", "Local", "texto", 1, None),
+        ("servico", "Serviço", "longo", 1, None),
+        ("executante_id", "Executante", "ref", 1, "funcionarios"),
+        ("acompanhante_id", "Segunda pessoa ou vigia", "ref", 0, "funcionarios"),
+        ("inicio", "Início", "datahora", 1, None),
+        ("fim", "Fim", "datahora", 1, None),
+        ("oxigenio", "Oxigênio medido (%) - espaço confinado", "num", 0, None),
+        ("observacao", "Observação", "longo", 0, None)]),
+    "ativos": dict(titulo="Inspeções elétricas", campos=[
+        ("tag", "Identificação (TAG)", "texto", 1, None),
+        ("tipo", "Tipo", "opcao", 1, ["Quadro elétrico", "Motor e painel de comando", "Subestação",
+                                      "Aterramento e SPDA", "EPI/EPC isolante", "Ferramenta elétrica", "Outro"]),
+        ("unidade_id", "Unidade", "ref", 0, "unidades"),
+        ("tensao", "Tensão", "opcao", 1, ["Extrabaixa", "Baixa tensão", "Alta tensão"]),
+        ("inspecionado_em", "Última inspeção", "data", 1, None),
+        ("proxima", "Próxima inspeção", "data", 1, None),
+        ("condicao", "Condição", "opcao", 1, ["Conforme", "Com pendência", "Interditado"]),
+        ("achados", "Achados (aquecimento, isolação, proteção)", "longo", 0, None)]),
+    "horas": dict(titulo="Horas trabalhadas", campos=[
+        ("mes", "Mês (use o dia 1)", "data", 1, None),
+        ("horas", "Total de horas de todos", "num", 1, None)]),
+}
+NOME_REF = {"funcionarios": "nome", "unidades": "nome", "epis": "nome", "riscos": "perigo"}

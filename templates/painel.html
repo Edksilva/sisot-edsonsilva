@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block corpo %}
+<h1>Painel</h1>
+<section class="numeros">{% for t, n in num.items() %}<div class="cartao"><strong>{{ n }}</strong>{{ t }}</div>{% endfor %}</section>
+<div class="duas">
+<section class="cartao"><h2>Precisa de atenção ({{ alertas|length }})</h2>
+  <ul class="alertas">{% for g, t, m, i in alertas %}
+    <li class="g{{ g }}">{% if usuario.perfil == 'consulta' %}{{ t }}{% else %}<a href="{{ url_for('permissao', i=i) if m == 'permissoes' else url_for('formulario', nome=m, i=i) }}">{{ t }}</a>{% endif %}</li>
+  {% else %}<li>Nada pendente.</li>{% endfor %}</ul></section>
+<section class="cartao"><h2>Matriz de riscos</h2>
+  <table class="matriz"><caption>Quantidade de riscos por probabilidade e severidade</caption>
+  <tr><th>P \ S</th>{% for s in range(1,6) %}<th>{{ s }}</th>{% endfor %}</tr>
+  {% for p in range(5,0,-1) %}<tr><th>{{ p }}</th>{% for s in range(1,6) %}<td class="{{ nivel(p,s) }}" title="{{ nivel(p,s) }}">{{ matriz.get((p,s), '') }}</td>{% endfor %}</tr>{% endfor %}</table>
+  <p class="legenda"><span class="Baixo">Baixo</span> <span class="Moderado">Moderado</span> <span class="Alto">Alto</span> <span class="Crítico">Crítico</span></p>
+  <p class="nota">Taxas do ano, por 1 milhão de horas trabalhadas.</p></section>
+</div>{% endblock %}

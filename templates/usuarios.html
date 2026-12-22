@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block titulo %}Usuários{% endblock %}{% block corpo %}<h1>Usuários</h1>
+<div class="rolar"><table><tr><th>Usuário</th><th>Nome</th><th>E-mail</th><th>Perfil</th><th>Situação</th><th>Duas etapas</th><th>Ações</th></tr>
+{% for u in lista %}<tr><td>{{ u.login }}</td><td>{{ u.nome }}</td><td>{{ u.email }}</td><td>{{ u.perfil }}</td>
+<td>{{ 'Ativo' if u.ativo else 'Desativado' }}</td><td>{{ 'Sim' if u.totp_ativo else 'Não' }}</td>
+<td>{% if u.id != usuario.id %}<form method="post" class="linha"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="id" value="{{ u.id }}">
+<button class="leve" name="acao" value="alternar">{{ 'Desativar' if u.ativo else 'Ativar' }}</button>
+{% if u.ativo %}<button class="leve" name="acao" value="link">Enviar link de senha</button>{% endif %}
+{% if u.totp_ativo %}<button class="leve" name="acao" value="reset2fa">Redefinir duas etapas</button>{% endif %}</form>{% else %}Você{% endif %}</td></tr>{% endfor %}</table></div>
+<form method="post" class="cartao estreito"><h2>Novo usuário</h2><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="acao" value="criar">
+<p>A pessoa recebe por e-mail um link para criar a própria senha. Você nunca vê a senha dela.</p>
+<label>Nome<input name="nome" required maxlength="100"></label>
+<label>E-mail<input type="email" name="email" required></label>
+<label>Usuário<input name="login" required pattern="[a-z0-9._\-]{3,50}"></label>
+<label>Perfil<select name="perfil"><option value="consulta">consulta: só vê (sem dados de saúde)</option><option value="tecnico">tecnico: cadastra e libera PT</option><option value="admin">admin: tudo, inclusive usuários</option></select></label>
+<button>Criar e enviar convite</button></form>
+<section class="cartao"><h2>Cópia de segurança</h2><p>Baixe os dados em CSV pelo menos uma vez por semana e guarde em local protegido: o arquivo tem dados pessoais. Não inclui senhas nem o conteúdo dos anexos.</p>
+<a class="botao leve" href="{{ url_for('backup') }}">Baixar cópia de segurança</a></section>{% endblock %}

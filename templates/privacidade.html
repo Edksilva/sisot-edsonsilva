@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block titulo %}Privacidade{% endblock %}{% block corpo %}
+<article class="cartao texto"><h1>Privacidade e proteção de dados</h1>
+<p><b>Controlador:</b> {{ cfg.EMPRESA }}.</p>
+<p><b>Encarregado (LGPD, art. 41):</b> {% if cfg.ENCARREGADO_NOME %}{{ cfg.ENCARREGADO_NOME }}, {{ cfg.ENCARREGADO_EMAIL }}{% else %}<strong class="falta">não configurado (o administrador deve preencher ENCARREGADO_NOME e ENCARREGADO_EMAIL)</strong>{% endif %}</p>
+<h2>Para que usamos os dados</h2>
+<p>Cumprir obrigações de segurança e saúde no trabalho previstas nas Normas Regulamentadoras: controle de EPI, treinamentos, exames ocupacionais, incidentes, permissões de trabalho e gerenciamento de riscos.</p>
+<h2>Base legal</h2>
+<p>Cumprimento de obrigação legal ou regulatória (LGPD, art. 7, II). Para dados de saúde, o mesmo fundamento para dados sensíveis (art. 11, II, a). O SISOT guarda apenas tipo, data e resultado apto ou inapto do exame. Diagnósticos e prontuários ficam com o médico responsável, fora do sistema.</p>
+<h2>Quem acessa</h2>
+<p>Somente usuários autorizados, por perfil. O perfil de consulta não vê dados de saúde. Todo acesso, alteração, exportação e download fica registrado na trilha de auditoria.</p>
+<h2>Segurança (art. 46)</h2>
+<p>Conexão criptografada (HTTPS), senhas guardadas em hash, verificação em duas etapas, bloqueio após tentativas erradas, encerramento de sessão por inatividade e trilha de auditoria protegida contra alteração.</p>
+<h2>Seus direitos (art. 18)</h2>
+<p>Você pode pedir confirmação do tratamento, acesso, correção e outras medidas previstas em lei pelo contato do encarregado.</p>
+<h2>Incidentes (art. 48)</h2>
+<p>Em caso de incidente de segurança com risco ou dano relevante, a empresa comunica a Autoridade Nacional de Proteção de Dados (ANPD) e as pessoas afetadas.</p>
+<p class="nota">Texto modelo. A empresa deve revisá-lo com o seu jurídico ou encarregado antes do uso.</p>
+</article>{% endblock %}

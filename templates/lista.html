@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block titulo %}{{ m.titulo }}{% endblock %}{% block corpo %}
+<div class="topo"><h1>{{ m.titulo }}</h1><div>
+  {% if usuario.perfil != 'consulta' %}<a class="botao" href="{{ url_for('formulario', nome=nome) }}">Novo registro</a>{% endif %}
+  <a class="botao leve" href="{{ url_for('lista', nome=nome, formato='csv', busca=busca or None) }}">Exportar CSV</a>
+  {% if nome == 'riscos' %}<a class="botao leve" href="{{ url_for('pgr_pdf') }}">PGR em PDF</a>{% endif %}</div></div>
+<form method="get" class="linha busca" role="search"><label class="sr" for="busca">Buscar</label><input id="busca" name="busca" value="{{ busca }}" placeholder="Buscar por texto">
+<button class="leve">Buscar</button>{% if busca %}<a href="{{ url_for('lista', nome=nome) }}">Limpar</a>{% endif %}</form>
+{% if total > linhas|length %}<p class="nota">Mostrando os {{ linhas|length }} mais recentes de {{ total }}. Use a busca ou exporte o CSV para ver todos.</p>{% endif %}
+{% if linhas %}<div class="rolar"><table>
+<tr><th>Nº</th>{% if nome in ('riscos','permissoes','incidentes') %}<th>Situação</th>{% endif %}{% for c in m.campos %}<th>{{ c[1].split(' (')[0] }}</th>{% endfor %}</tr>
+{% for r in linhas %}<tr>
+<td>{% if nome == 'permissoes' %}<a href="{{ url_for('permissao', i=r.id) }}">Abrir {{ r.id }}</a>{% elif usuario.perfil != 'consulta' %}<a href="{{ url_for('formulario', nome=nome, i=r.id) }}">Abrir {{ r.id }}</a>{% else %}{{ r.id }}{% endif %}</td>
+{% if nome in ('riscos','permissoes','incidentes') %}<td><span class="selo {{ extra(nome, r) }}">{{ extra(nome, r) }}</span></td>{% endif %}
+{% for c in m.campos %}<td>{{ refs[c[0]].get(r[c[0]], '') if c[2] == 'ref' else r[c[0]]|br }}</td>{% endfor %}</tr>{% endfor %}
+</table></div>{% else %}<p class="cartao">Nenhum registro ainda.</p>{% endif %}{% endblock %}

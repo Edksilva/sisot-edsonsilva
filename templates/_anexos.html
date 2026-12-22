@@ -1,0 +1,9 @@
+<section class="cartao"><h2>Anexos</h2>
+{% if anexos %}<ul class="anexos">{% for a in anexos %}<li><a href="{{ url_for('baixar_anexo', aid=a.id) }}">{{ a.nome }}</a>
+<span class="nota">{{ (a.tamanho / 1024)|round(0)|int }} KB · {{ a.enviado_por }} · {{ a.enviado_em|br }}</span>
+{% if usuario.perfil == 'admin' %}<form method="post" action="{{ url_for('excluir_anexo', aid=a.id) }}" class="em-linha"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="leve">Excluir</button></form>{% endif %}</li>{% endfor %}</ul>
+{% else %}<p>Nenhum anexo.</p>{% endif %}
+{% if usuario.perfil != 'consulta' %}<form method="post" enctype="multipart/form-data" action="{{ url_for('anexar', nome=anexo_modulo, rid=anexo_id) }}" class="linha">
+<input type="hidden" name="csrf" value="{{ csrf }}"><label class="sr">Arquivo</label><input type="file" name="arquivo" accept=".pdf,.jpg,.jpeg,.png" required aria-label="Arquivo PDF, JPG ou PNG">
+<button>Anexar</button></form><p class="nota">PDF, JPG ou PNG, até 5 MB. Ex.: certificado, foto do local, ficha assinada.</p>{% endif %}
+</section>

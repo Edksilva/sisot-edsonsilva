@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block titulo %}PT nº {{ pt.id }}{% endblock %}{% block corpo %}
+<div class="topo"><h1>PT nº {{ pt.id }}: {{ pt.tipo }}</h1><span class="selo {{ pt.situacao }}">{{ pt.situacao }}</span></div>
+<section class="cartao"><p>{{ pt.servico }}</p>
+<p><b>Local:</b> {{ pt.local }}<br><b>Executante:</b> {{ refs.executante_id.get(pt.executante_id) }}<br>
+<b>Segunda pessoa ou vigia:</b> {{ refs.acompanhante_id.get(pt.acompanhante_id, 'não informado') }}<br>
+<b>Horário:</b> {{ pt.inicio|br }} até {{ pt.fim|br }}{% if pt.oxigenio is not none %}<br><b>Oxigênio:</b> {{ pt.oxigenio }}%{% endif %}
+{% if pt.observacao %}<br><b>Observação:</b> {{ pt.observacao }}{% endif %}
+{% if pt.liberada_por %}<br><b>Liberada por:</b> {{ pt.liberada_por }}{% endif %}{% if pt.encerrada_em %}<br><b>Finalizada em:</b> {{ pt.encerrada_em|br }}{% endif %}</p>
+{% if pt.situacao == 'Rascunho' and usuario.perfil != 'consulta' %}<a href="{{ url_for('formulario', nome='permissoes', i=pt.id) }}">Editar dados</a>{% endif %}</section>
+{% set edita = pt.situacao == 'Rascunho' and usuario.perfil != 'consulta' %}
+<form method="post" class="cartao"><h2>Checklist</h2><input type="hidden" name="csrf" value="{{ csrf }}">
+{% for x in itens %}<label class="marca-item"><input type="checkbox" name="item" value="{{ x }}" {{ 'checked' if x in feitos }} {{ 'disabled' if not edita }}> {{ x }}</label>{% endfor %}
+{% if usuario.perfil != 'consulta' %}<p>
+{% if edita %}<button name="acao" value="liberar">Liberar PT</button> <button class="leve" name="acao" value="salvar">Salvar checklist</button>{% endif %}
+{% if pt.situacao == 'Liberada' %}<button name="acao" value="encerrar">Encerrar PT</button>{% endif %}
+{% if pt.situacao in ('Rascunho','Liberada') %}<button class="leve" name="acao" value="cancelar">Cancelar PT</button>{% endif %}</p>{% endif %}
+</form>
+<p><a class="botao leve" href="{{ url_for('pt_pdf', i=pt.id) }}">Imprimir PT (PDF)</a></p>
+{% set anexo_modulo, anexo_id = 'permissoes', pt.id %}{% include "_anexos.html" %}
+<p class="nota">Projeto de estudo: não substitui a PT oficial nem a decisão do responsável técnico.</p>{% endblock %}

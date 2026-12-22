@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block titulo %}Normas{% endblock %}{% block corpo %}
+<h1>O que a empresa precisa e como resolver</h1>
+<p>Itens marcados com <b>Conferido</b> foram consultados em 16/12/2026. Os marcados com <b>Verificar</b> precisam de leitura do texto oficial antes do uso real. A base não cobre todas as NRs.</p>
+{% for area, itens in exig|groupby(0, case_sensitive=true) %}<h2>{{ area }}</h2>
+<div class="exigencias">{% for e in itens %}{% set n = exig.index(e) %}
+<article class="cartao" id="n{{ n }}"><small>{{ e[1] }} · {{ 'Conferido' if e[6] == 'C' else 'Verificar' }}</small>
+<h3>{{ e[2] }}</h3><p><b>Como resolver:</b> {{ e[3] }}.</p>
+<p>{% if e[4] and not (MODULOS[e[4]].sigiloso and usuario.perfil == 'consulta') %}<a href="{{ url_for('lista', nome=e[4]) }}">{{ MODULOS[e[4]].titulo }}</a> · {% endif %}<a href="{{ e[5] }}" rel="noopener noreferrer" target="_blank">Fonte</a></p>
+{% if usuario.perfil != 'consulta' %}<form method="post" class="linha"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="n" value="{{ n }}">
+<select name="situacao" required aria-label="Situação"><option value="">Não avaliado</option>{% for s in ['Atende','Parcial','Não atende','Não se aplica'] %}<option {{ 'selected' if sit[n] == s }}>{{ s }}</option>{% endfor %}</select><button class="leve">Salvar</button></form>
+{% else %}<p>{{ sit[n] or 'Não avaliado' }}</p>{% endif %}</article>{% endfor %}</div>{% endfor %}{% endblock %}

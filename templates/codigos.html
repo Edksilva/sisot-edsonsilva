@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block titulo %}Códigos de recuperação{% endblock %}{% block corpo %}
+<section class="cartao estreito"><h1>Códigos de recuperação</h1>
+<p class="aviso erro">Guarde estes códigos em lugar seguro, fora do celular. Cada um funciona uma vez, se você perder o celular. Eles não aparecem de novo.</p>
+<ul class="codigos">{% for c in codigos %}<li><code>{{ c }}</code></li>{% endfor %}</ul>
+<a class="botao" href="{{ url_for('painel') }}">Já guardei, continuar</a></section>{% endblock %}

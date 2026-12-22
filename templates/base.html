@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf" content="{{ csrf }}">
+  <title>{% block titulo %}SISOT{% endblock %} | {{ cfg.EMPRESA }}</title>
+  <link rel="icon" href="{{ url_for('static', filename='icone.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='estilo.css') }}">
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<header>
+  <a class="marca" href="{{ url_for('painel') }}"><b>SISOT</b> <span>{{ cfg.EMPRESA }}</span></a>
+  {% if usuario %}
+  <form method="post" action="{{ url_for('sair') }}"><input type="hidden" name="csrf" value="{{ csrf }}">
+    <a class="claro" href="{{ url_for('conta') }}">{{ usuario.nome }} ({{ usuario.perfil }})</a> <button class="leve">Sair</button></form>
+  {% endif %}
+</header>
+{% if usuario %}
+<nav aria-label="Menu principal">
+  <a href="{{ url_for('painel') }}">Painel</a>
+  {% for n, m in MODULOS.items() if not (m.sigiloso and usuario.perfil == 'consulta') %}<a href="{{ url_for('lista', nome=n) }}">{{ m.titulo }}</a>{% endfor %}
+  <a href="{{ url_for('relatorios_tela') }}">Relatórios</a>
+  <a href="{{ url_for('normas') }}">Normas</a>
+  {% if usuario.perfil == 'admin' %}<a href="{{ url_for('usuarios') }}">Usuários</a><a href="{{ url_for('auditoria') }}">Auditoria</a>{% endif %}
+</nav>
+{% endif %}
+<main id="conteudo">
+  {% for tipo, t in get_flashed_messages(with_categories=true) %}<p class="aviso {{ tipo }}" role="status">{{ t }}</p>{% endfor %}
+  {% block corpo %}{% endblock %}
+</main>
+<footer><a href="{{ url_for('privacidade') }}">Privacidade e proteção de dados</a> · SISOT EDSONSILVA</footer>
+</body>
+</html>

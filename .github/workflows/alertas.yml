@@ -1,0 +1,21 @@
+# Todo dia útil às 7h (Recife) pede ao SISOT para enviar os alertas por e-mail.
+# Precisa de dois segredos no GitHub: SISOT_URL e SISOT_TAREFA_TOKEN.
+name: Alertas diários do SISOT
+on:
+  schedule:
+    - cron: "0 10 * * 1-5"
+  workflow_dispatch:
+permissions: {}
+jobs:
+  alertas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Chamar o SISOT
+        env:
+          URL: ${{ secrets.SISOT_URL }}
+          TOKEN: ${{ secrets.SISOT_TAREFA_TOKEN }}
+        run: |
+          if [ -z "$URL" ] || [ -z "$TOKEN" ]; then echo "Segredos não configurados"; exit 0; fi
+          curl --fail-with-body --silent --show-error --retry 4 --retry-delay 30 --retry-all-errors \
+            --max-time 120 -X POST -H "Authorization: Bearer $TOKEN" "$URL/tarefas/alertas"
